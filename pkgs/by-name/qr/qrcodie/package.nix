@@ -2,26 +2,53 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  makeDesktopItem,
+  makeWrapper,
   nix-update-script,
   pkg-config,
   SDL2,
   libv4l,
+  networkmanager,
 }:
+
+let
+  desktopItem = makeDesktopItem {
+    name = "qrcodie";
+    desktopName = "qrcodie";
+    genericName = "Wi-Fi QR scanner";
+    comment = "Point a webcam at a Wi-Fi QR code - the laptop joins the network";
+    exec = "qrcodie";
+    icon = "qrcodie";
+    categories = [
+      "Utility"
+      "Network"
+    ];
+    keywords = [
+      "qr"
+      "wifi"
+      "scanner"
+      "webcam"
+    ];
+  };
+in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "qrcodie";
-  version = "0.5.3";
+  version = "0.5.5";
 
   src = fetchFromGitHub {
     owner = "jcbevns";
     repo = "qrcodie";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-9DRCrMv+5D5xy0B4GKhEB+xPVoqzefK46CiM8nltojY=";
   };
 
-  cargoHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  cargoHash = "sha256-5InwqP4SfxK2CyNWMt9PJNIZGt79IUC6L3OiJrNd2ew=";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    makeWrapper
+    pkg-config
+  ];
 
   buildInputs = [
     SDL2
@@ -29,6 +56,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   strictDeps = true;
+
+  postInstall = ''
+    install -Dm644 ${finalAttrs.src}/assets/qrcodie.svg \
+      $out/share/icons/hicolor/scalable/apps/qrcodie.svg
+    install -Dm644 ${desktopItem}/share/applications/qrcodie.desktop \
+      $out/share/applications/qrcodie.desktop
+  '';
+
+  # the binary shells out to nmcli, which is not otherwise guaranteed to be
+  # on PATH (e.g. on non-NixOS systems with NetworkManager from the distro)
+  postFixup = ''
+    wrapProgram $out/bin/qrcodie \
+      --prefix PATH : ${lib.makeBinPath [ networkmanager ]}
+  '';
 
   passthru.updateScript = nix-update-script { };
 
