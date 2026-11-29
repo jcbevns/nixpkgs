@@ -13430,6 +13430,12 @@
     github = "jcaesar";
     githubId = 1753388;
   };
+  jcbevns = {
+    email = "jcbevns@gmail.com";
+    github = "jcbevns";
+    githubId = 16084940;
+    name = "Jacob Evans";
+  };
   jceb = {
     name = "Jan Christoph Ebersbach";
     email = "jceb@e-jc.de";
